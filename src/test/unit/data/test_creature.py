@@ -1,0 +1,53 @@
+import os
+import pytest
+from src.model.creature import Creature
+from error import Missing, Duplicate
+
+# Set this before data import below
+os.environ["CRYPTID_SQLITE_DB"] = ":memory:"
+from data import creature
+
+@pytest.fixture
+def sample() -> Creature:
+    return Creature(name="yeti",
+        description="Hirsute Himalayan",
+        country="CN",
+        area="Himalayas",
+        aka="Abominable Snowman")
+
+def test_create(sample):
+    resp = creature.create(sample)
+    print(f"\nSAMPLE: {sample.model_dump()}")
+    print(f"RESP:   {resp.model_dump()}")
+    assert resp.model_dump() == sample.model_dump()
+
+def test_create_duplicate(sample):
+    with pytest.raises(Duplicate):
+        _ = creature.create(sample)
+
+def test_get_exists(sample):
+    resp = creature.get_one(sample.name)
+    assert resp.model_dump() == sample.model_dump()
+
+def test_get_missing():
+    with pytest.raises(Missing):
+        _ = creature.get_one("boxturtle")
+
+def test_modify(sample):
+    creature.country = "GL" # Greenland!
+    resp = creature.modify(sample)
+    assert resp.model_dump() == sample.model_dump()
+
+def test_modify_missing():
+    bob: Creature = Creature(name="bob",
+        description="some guy", country="ZZ", area="Himalayas", aka="Abominable Snowman")
+    with pytest.raises(Missing):
+        _ = creature.modify(bob)
+
+def test_delete(sample):
+    resp = creature.delete(sample.name)
+    assert resp is None
+
+def test_delete_missing(sample):
+    with pytest.raises(Missing):
+        _ = creature.delete(sample.name)
