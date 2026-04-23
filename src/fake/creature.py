@@ -1,45 +1,56 @@
 from src.model.creature import Creature
+from src.error import Missing, Duplicate
 
-# fake data, until we use a real database and SQL
-_creatures = [
+fakes = [
     Creature(name="Yeti",
              aka="Abominable Snowman",
+             description="Hirsute Himalayan",
              country="CN",
-             area="Himalayas",
-             description="Hirsute Himalayan"),
+             area="Himalayas"),
     Creature(name="Bigfoot",
-             description="Yeti's Cousin Eddie",
+             aka="Sasquatch",
+             description="New world Cousin Eddie of the yeti",
              country="US",
-             area="*",
-             aka="Sasquatch"),
+             area="*"),
     ]
+
+def find(name: str) -> Creature | None:
+    for c in fakes:
+        if c.name == name:
+            return c
+    return None
+
+def check_missing(name: str):
+    if not find(name):
+        raise Missing(msg=f"Missing creature {name}")
+    
+def check_duplicate(name: str):
+    if find(name):
+        raise Duplicate(msg=f"Duplicate creature {name}")
 
 def get_all() -> list[Creature]:
     """Return all creatures"""
-    return _creatures
+    return fakes
 
-def get_one(name: str) -> Creature | None:
+def get_one(name: str) -> Creature:
     """Return one creature"""
-    for _creature in _creatures:
-        if _creature.name == name:
-            return _creature
-    return None
+    check_missing(name)
+    return find(name)
 
-# The following are nonfunctional for now,
+# The following are non-functional for now,
 # so they just act like they work, without modifying
-# the actual fake _creatures list:
+# the actual fakes list:
 def create(creature: Creature) -> Creature:
     """Add a creature"""
+    check_duplicate(creature.name)
     return creature
 
-def modify(creature: Creature) -> Creature:
+def modify(name: str, creature: Creature) -> Creature:
     """Partially modify a creature"""
+    check_missing(creature.name)
     return creature
 
-def replace(creature: Creature) -> Creature:
-    """Completely replace a creature"""
-    return creature
-
-def delete(name: str):
-    """Delete a creature; return None if it existed"""
+def delete(name: str) -> None:
+    """Delete a creature"""
+    check_missing(name)
     return None

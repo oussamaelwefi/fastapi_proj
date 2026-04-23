@@ -1,6 +1,6 @@
 from .init import (curs, IntegrityError)
-from model.creature import Creature
-from error import Missing, Duplicate
+from src.model.creature import Creature
+from src.error import Missing, Duplicate
 
 curs.execute("""create table if not exists creature(
                 name text primary key,

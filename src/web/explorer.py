@@ -25,7 +25,7 @@ def create(explorer: Explorer) -> Explorer:
     except Duplicate as exc:
         raise HTTPException(status_code=404, detail=exc.msg)
 
-@router.patch("/")
+@router.patch("/{name}")
 def modify(name: str, explorer: Explorer) -> Explorer:
     try:
         return service.modify(name, explorer)
@@ -37,4 +37,4 @@ def delete(name: str):
     try:
         return service.delete(name)
     except Missing as exc:
-        raise HTTPException(status_code=404, detail=exc.msg)
+        raise HTTPException(status_code=404, detail=str(exc))

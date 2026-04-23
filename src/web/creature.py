@@ -1,7 +1,13 @@
-from fastapi import APIRouter
-from model.creature import Creature
-from service import creature as service
-from error import Duplicate, Missing
+import os
+from fastapi import APIRouter, HTTPException
+from src.model.creature import Creature
+#from src.service import creature as service
+from src.error import Duplicate, Missing
+
+if os.getenv("CRYPTID_UNIT_TEST"):
+    from src.fake import creature as service
+else:
+    from src.service import creature as service
 
 router = APIRouter(prefix = "/creature")
 
